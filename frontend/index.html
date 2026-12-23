@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Loket Tiket Domestik</title>
+  <link rel="icon" href="ikon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/b612-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="lewati" href="#isi">Lewati ke isi</a>
+  <header class="papan">
+    <a class="merek" href="#jual"><img src="ikon.svg" alt="" width="40" height="40">Loket Tiket Domestik</a>
+    <nav aria-label="Menu utama">
+      <a href="#jual">Jual tiket</a>
+      <a href="#pesanan">Pesanan</a>
+      <a href="#penerbangan">Penerbangan</a>
+      <a href="#penumpang">Penumpang</a>
+      <a href="#maskapai">Maskapai</a>
+      <a href="#laporan">Laporan</a>
+    </nav>
+  </header>
+  <main id="isi" tabindex="-1"></main>
+  <dialog id="dialog" aria-labelledby="judul-dialog"></dialog>
+  <div id="kabar" role="status" aria-live="polite"></div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
