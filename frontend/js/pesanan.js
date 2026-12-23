@@ -1,13 +1,14 @@
-import { html, api, query, rupiah, tanggal, waktuPesan, status, opsi, halaman, kabarkan, bukaForm, bukaLembar, tunda, terbaru } from './util.js';
+import { html, ikon, luncur, api, query, rupiah, tanggal, waktuPesan, status, halaman, kabarkan, bukaForm, bukaLembar, tunda, terbaru } from './util.js';
 import { tiketDariPesanan } from './tiket.js';
 
 export async function tampilkan(isi) {
   isi.innerHTML = html`<div class="kepala"><h1>Pesanan</h1>
     <form class="alat">
-      <label>Cari<input type="search" name="cari" placeholder="Kode, nama, atau nomor penerbangan"></label>
-      <label>Status<select name="status"><option value="">Semua status</option>${opsi(['Menunggu', 'Lunas', 'Dibatalkan'])}</select></label>
+      <label class="cari"><span class="tak-terlihat">Cari</span><input type="search" name="cari" placeholder="Kode, nama, atau nomor penerbangan"></label>
+      <fieldset class="pilah"><legend class="tak-terlihat">Status</legend>${[['', 'Semua'], ['Menunggu', 'Menunggu'], ['Lunas', 'Lunas'], ['Dibatalkan', 'Dibatalkan']].map(([nilai, label]) => html`<label><input type="radio" name="status" value="${nilai}" ${nilai ? '' : 'checked'}><span>${label}</span></label>`)}</fieldset>
     </form></div><div class="hasil"></div>`;
   const form = isi.querySelector('form');
+  luncur(isi.querySelector('.pilah'), ':checked');
   const hasil = isi.querySelector('.hasil');
   const urut = terbaru();
   let data = [];
@@ -29,11 +30,11 @@ export async function tampilkan(isi) {
             <td class="angka">${rupiah(p.tiket.harga_tiket)}<br><small>${p.detail_transaksi.metode_pembayaran}</small></td>
             <td>${waktuPesan(p.tanggal_pemesanan)}</td><td>${status(s)}</td>
             <td class="tindakan" data-i="${i}">
-              ${s === 'Menunggu' && html`<button type="button" class="teks" data-aksi="lunas">Tandai lunas</button>`}
-              ${s !== 'Dibatalkan' && !p.penerbangan.sudah_berangkat && html`<button type="button" class="teks merah" data-aksi="batal">Batalkan</button>`}
-              <button type="button" class="teks" data-aksi="lihat">Lihat tiket</button>
+              ${s === 'Menunggu' && html`<button type="button" class="teks" data-aksi="lunas">${ikon('centang')}Tandai lunas</button>`}
+              ${s !== 'Dibatalkan' && !p.penerbangan.sudah_berangkat && html`<button type="button" class="teks merah" data-aksi="batal">${ikon('silang')}Batalkan</button>`}
+              <button type="button" class="teks" data-aksi="lihat">${ikon('tiket')}Lihat tiket</button>
             </td></tr>`;
-        })}</tbody></table></div>${halaman(jawab, 'pesanan')}` : html`<p class="kosong">Tidak ada pesanan yang cocok. Coba kata lain atau pilih semua status.</p>`;
+        })}</tbody></table></div>${halaman(jawab, 'pesanan')}` : html`<p class="kosong">Tidak ada pesanan yang cocok. Coba kata lain atau pilih Semua.</p>`;
     } catch (err) { kabarkan(err.message, true); }
   }
 

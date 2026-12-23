@@ -1,18 +1,20 @@
-import { html, api, kabarkan, bukaForm } from './util.js';
+import { html, ikon, api, kabarkan, bukaForm } from './util.js';
+import { ekor, liveri } from './liveri.js';
 
 export async function tampilkan(isi) {
   let data = [];
-  isi.innerHTML = html`<div class="kepala"><h1>Maskapai</h1><button type="button" class="tombol utama" data-tambah>Tambah maskapai</button></div><div class="hasil"></div>`;
+  isi.innerHTML = html`<div class="kepala"><h1>Maskapai</h1><button type="button" class="tombol utama" data-tambah>${ikon('tambah')}Tambah maskapai</button></div><div class="hasil"></div>`;
   const hasil = isi.querySelector('.hasil');
 
   async function muat() {
     data = await api('/maskapai');
-    hasil.innerHTML = data.length ? html`<div class="gulung"><table>
-      <thead><tr><th>Kode</th><th>Nama</th><th>Telepon</th><th>Email</th><th>Website</th><th class="angka">Penerbangan</th><th><span class="tak-terlihat">Tindakan</span></th></tr></thead>
-      <tbody>${data.map((m, i) => html`<tr><td><strong>${m.kode_icao}</strong></td><td>${m.nama}</td><td>${m.kontak_info?.nomor_telp || '-'}</td>
-        <td>${m.kontak_info?.email || '-'}</td><td>${m.kontak_info?.website || '-'}</td><td class="angka">${m.jumlah_penerbangan}</td>
-        <td class="tindakan" data-i="${i}"><button type="button" class="teks" data-aksi="ubah">Ubah</button><button type="button" class="teks merah" data-aksi="hapus">Hapus</button></td></tr>`)}</tbody></table></div>`
-      : html`<p class="kosong">Belum ada maskapai. Tambahkan satu untuk mulai membuat jadwal.</p>`;
+    hasil.innerHTML = data.length ? html`<ul class="armada">${data.map((m, i) => html`<li>
+      <div class="sirip" style="--w:${liveri(m.id_maskapai)[0]}">${ekor(m.id_maskapai, 150)}<strong>${m.kode_icao}</strong></div>
+      <h2>${m.nama}</h2>
+      <p>${m.jumlah_penerbangan ? `${m.jumlah_penerbangan} penerbangan terjadwal` : 'Belum punya jadwal'}</p>
+      <dl><div><dt>Telepon</dt><dd>${m.kontak_info?.nomor_telp || '-'}</dd></div><div><dt>Email</dt><dd>${m.kontak_info?.email || '-'}</dd></div><div><dt>Website</dt><dd>${m.kontak_info?.website || '-'}</dd></div></dl>
+      <div class="tindakan" data-i="${i}"><button type="button" class="tombol" data-aksi="ubah">${ikon('ubah')}Ubah</button><button type="button" class="teks merah" data-aksi="hapus">${ikon('hapus')}Hapus</button></div>
+    </li>`)}</ul>` : html`<p class="kosong">Belum ada maskapai. Tambahkan satu untuk mulai membuat jadwal.</p>`;
   }
 
   function form(m) {

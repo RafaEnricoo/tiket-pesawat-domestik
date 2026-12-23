@@ -1,4 +1,4 @@
-import { html, api, query, tanggal, opsi, halaman, kabarkan, bukaForm, tunda, terbaru } from './util.js';
+import { html, ikon, pilihTanggal, ambilTanggal, api, query, tanggal, opsi, halaman, kabarkan, bukaForm, tunda, terbaru } from './util.js';
 
 /** Dipakai di halaman Penumpang dan langsung dari loket. */
 export function formPenumpang(p, selesai) {
@@ -6,12 +6,13 @@ export function formPenumpang(p, selesai) {
     judul: p ? `Ubah data ${p.nama}` : 'Tambah penumpang', tombol: p ? 'Simpan perubahan' : 'Tambah penumpang',
     isi: html`<div class="kolom">
       <label class="lebar">Nama sesuai KTP<input name="nama" value="${p?.nama}" maxlength="80" required></label>
-      <label>Tanggal lahir<input type="date" name="tanggal_lahir" value="${p?.tanggal_lahir.slice(0, 10)}" max="${new Date().toISOString().slice(0, 10)}" required></label>
+      ${pilihTanggal('Tanggal lahir', 'tanggal_lahir', p?.tanggal_lahir, Array.from({ length: 100 }, (_, i) => new Date().getFullYear() - i))}
       <label>Jenis kelamin<select name="jenis_kelamin" required>${opsi(['Wanita', 'Pria'], p?.jenis_kelamin)}</select></label>
-      <label class="lebar">Nomor KTP<input name="nomor_ktp" value="${p?.nomor_ktp}" inputmode="numeric" pattern="[0-9]{16}" title="16 angka" required></label>
+      <label>Nomor KTP<input name="nomor_ktp" value="${p?.nomor_ktp}" inputmode="numeric" pattern="[0-9]{16}" title="16 angka" required></label>
       <label>Email<input type="email" name="email" value="${p?.kontak.email}" required></label>
       <label>Nomor HP<input type="tel" name="nomor_hp" value="${p?.kontak.nomor_hp}" required></label></div>`,
     kirim: async ({ email, nomor_hp, ...n }) => {
+      n.tanggal_lahir = ambilTanggal(n, 'tanggal_lahir');
       const body = { ...n, kontak: { email, nomor_hp } };
       const hasil = await (p ? api(`/penumpang/${p.id_penumpang}`, 'PUT', body) : api('/penumpang', 'POST', body));
       kabarkan(p ? 'Perubahan disimpan' : `${hasil.nama} ditambahkan dengan ID ${hasil.id_penumpang}`);
@@ -22,8 +23,8 @@ export function formPenumpang(p, selesai) {
 
 export async function tampilkan(isi) {
   isi.innerHTML = html`<div class="kepala"><h1>Penumpang</h1>
-    <form class="alat"><label>Cari<input type="search" name="cari" placeholder="Nama, ID, atau email"></label>
-    <button type="button" class="tombol utama" data-tambah>Tambah penumpang</button></form></div><div class="hasil"></div>`;
+    <form class="alat"><label class="cari"><span class="tak-terlihat">Cari</span><input type="search" name="cari" placeholder="Nama, ID, atau email"></label>
+    <button type="button" class="tombol utama" data-tambah>${ikon('tambah')}Tambah penumpang</button></form></div><div class="hasil"></div>`;
   const form = isi.querySelector('form');
   const hasil = isi.querySelector('.hasil');
   const urut = terbaru();
@@ -41,7 +42,7 @@ export async function tampilkan(isi) {
           <td>${tanggal(p.tanggal_lahir, { day: 'numeric', month: 'short', year: 'numeric' })}</td>
           <td><span title="Nomor lengkap ada di formulir Ubah">Berakhiran ${p.nomor_ktp.slice(-4)}</span></td>
           <td>${p.kontak.email}<br><small>${p.kontak.nomor_hp}</small></td>
-          <td class="tindakan" data-i="${i}"><button type="button" class="teks" data-aksi="ubah">Ubah</button><button type="button" class="teks merah" data-aksi="hapus">Hapus</button></td></tr>`)}</tbody>
+          <td class="tindakan" data-i="${i}"><button type="button" class="teks" data-aksi="ubah">${ikon('ubah')}Ubah</button><button type="button" class="teks merah" data-aksi="hapus">${ikon('hapus')}Hapus</button></td></tr>`)}</tbody>
         </table></div>${halaman(jawab, 'penumpang')}` : html`<p class="kosong">Tidak ada penumpang yang cocok.</p>`;
     } catch (err) { kabarkan(err.message, true); }
   }
