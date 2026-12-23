@@ -28,7 +28,7 @@ router.get('/', async (req, res) => {
     ]),
     Penerbangan.aggregate([
       { $lookup: { from: 'maskapai', localField: 'id_maskapai', foreignField: 'id_maskapai', as: 'm' } },
-      { $project: { _id: 0, id_penerbangan: 1, kota_asal: 1, kota_tujuan: 1, kapasitas_kursi: 1, maskapai: { $first: '$m.nama' } } },
+      { $project: { _id: 0, id_penerbangan: 1, id_maskapai: 1, kota_asal: 1, kota_tujuan: 1, kapasitas_kursi: 1, maskapai: { $first: '$m.nama' } } },
     ]),
   ]);
 
@@ -43,7 +43,7 @@ router.get('/', async (req, res) => {
     const hasil = new Map();
     for (const p of perPenerbangan) {
       const nama = kunci(p);
-      const baris = hasil.get(nama) ?? { nama, penerbangan: 0, kapasitas: 0, tiket: 0, pendapatan: 0 };
+      const baris = hasil.get(nama) ?? { nama, id_maskapai: p.id_maskapai, penerbangan: 0, kapasitas: 0, tiket: 0, pendapatan: 0 };
       baris.penerbangan += 1;
       baris.kapasitas += p.kapasitas_kursi;
       baris.tiket += p.tiket;
