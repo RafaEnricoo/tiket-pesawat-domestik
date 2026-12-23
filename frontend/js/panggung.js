@@ -4,6 +4,7 @@ import { buatPesawat } from './pesawat3d.js';
 
 const lerp = T.MathUtils.lerp;
 const jepit = T.MathUtils.clamp;
+const LAMPU = new T.Color('#fff1dc');
 
 /** Pegas teredam kritis: mulai pelan, berhenti pelan, dan tidak memantul. */
 function pegas(kini, laju, tuju, waktu, dt) {
@@ -22,14 +23,15 @@ function pegas(kini, laju, tuju, waktu, dt) {
  * Panggung 3D halaman jual tiket.
  * `area()` mengembalikan bagian kanvas yang tidak tertutup panel: { kiri, kanan, atas, bawah } dalam piksel.
  */
-export function buatPanggung(wadah, { area, saatPilih, saatTunjuk }) {
+export async function buatPanggung(wadah, { area, saatPilih, saatTunjuk }) {
   const tenang = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const kecil = matchMedia('(max-width: 860px)').matches;
   const renderer = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-  let rasio = Math.min(devicePixelRatio, kecil ? 1.5 : 1.75);
+  // Setajam layarnya, sampai 4K. Layar biasa digambar 1,5 kali lebih rapat lalu diperkecil supaya tepinya halus.
+  let rasio = kecil ? Math.min(devicePixelRatio, 2) : Math.min(Math.max(devicePixelRatio, 1.5), 2);
   renderer.setPixelRatio(rasio);
   renderer.toneMapping = T.NeutralToneMapping;
-  renderer.toneMappingExposure = 0.82;
+  renderer.toneMappingExposure = 0.9;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFShadowMap;
   renderer.shadowMap.autoUpdate = false;
@@ -40,13 +42,14 @@ export function buatPanggung(wadah, { area, saatPilih, saatTunjuk }) {
   wadah.append(kanvas);
 
   const adegan = new T.Scene();
-  const kamera = new T.PerspectiveCamera(26, 1, 0.5, 900);
-  const langit = buatLangit(renderer, { hemat: kecil });
+  const kamera = new T.PerspectiveCamera(26, 1, 1, 1600);
+  let langit;
+  try { langit = await buatLangit(renderer, { hemat: kecil }); } catch (err) { renderer.dispose(); kanvas.remove(); throw err; }
   adegan.add(langit.grup);
   const matahari = new T.DirectionalLight('#fff', 3);
   matahari.position.set(-9, 26, 15);
   matahari.castShadow = true;
-  matahari.shadow.mapSize.set(2048, 2048);
+  matahari.shadow.mapSize.set(kecil ? 2048 : 4096, kecil ? 2048 : 4096);
   matahari.shadow.bias = -0.0006;
   matahari.shadow.normalBias = 0.04;
   Object.assign(matahari.shadow.camera, { left: -26, right: 26, top: 20, bottom: -20, near: 1, far: 70 });
@@ -54,13 +57,16 @@ export function buatPanggung(wadah, { area, saatPilih, saatTunjuk }) {
   tepi.position.set(16, 6, -22);
   const ruang = new T.HemisphereLight('#fff', '#8aa', 0.5);
   adegan.add(matahari, tepi, ruang);
-  adegan.environmentIntensity = 0.75;
+  adegan.environmentIntensity = 0.95;
 
   let pesawat = null;
   let modeKabin = false;
   let buka = 0;
+  let memasang = false;
   let antre = 0; // penanda pergantian pesawat terakhir
   let gerak = null; // { mulai, lama, dari, ke, kurva, selesai }
+  let sembunyi = false; // pesawat menyingkir saat denah 2D dibuka
+  let bekerja = 0;
   let geserX = 0; // posisi pesawat, 0 berarti di tengah
   let malam = 0;
   let fokusX = 0;
@@ -74,6 +80,8 @@ export function buatPanggung(wadah, { area, saatPilih, saatTunjuk }) {
   const pBuka = { x: 0, y: 0, z: 0 };
   const lBuka = { x: 0, y: 0, z: 0 };
   const tBuka = { x: 0, y: 0, z: 0 };
+  let skalaAwan = kecil ? 0.5 : 0.62;
+  let awanLama = 9; // jumlah gambar sejak awan terakhir digambar
   let lebar = 1;
   let tinggi = 1;
   let bebas = { kiri: 0, kanan: 0, atas: 0, bawah: 0 };
@@ -86,6 +94,8 @@ export function buatPanggung(wadah, { area, saatPilih, saatTunjuk }) {
     if (!lebar || !tinggi) return;
     bebas = area();
     renderer.setSize(lebar, tinggi, false);
+    langit.ukur(lebar, tinggi, skalaAwan);
+    awanLama = 9;
     kamera.aspect = lebar / tinggi;
     // Geser titik tengah kamera ke tengah bagian yang tidak tertutup panel.
     kamera.setViewOffset(lebar, tinggi, -(bebas.kiri - bebas.kanan) / 2, -(bebas.atas - bebas.bawah) / 2, lebar, tinggi);
@@ -104,9 +114,9 @@ export function buatPanggung(wadah, { area, saatPilih, saatTunjuk }) {
       tMata.set(fokusX, jarak * 0.92, jarak * 0.39);
     } else {
       const panjang = pesawat?.tata.total ?? 36;
-      const jarak = Math.max((panjang * 0.545) / muatX, 9.5 / muatY);
-      const yaw = -0.46 + putar.x + arah.x * 0.06;
-      const pitch = jepit(0.2 + putar.y + arah.y * 0.04, -0.12, 1.1);
+      const jarak = Math.max((panjang * 0.53) / muatX, 9.5 / muatY);
+      const yaw = -0.56 + putar.x + arah.x * 0.06;
+      const pitch = jepit(0.2 + putar.y + arah.y * 0.03, -0.08, 1.1);
       tPandang.set(-panjang * 0.035 * Math.cos(yaw), 1, 0);
       tMata.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)).multiplyScalar(jarak).add(tPandang);
     }
@@ -146,15 +156,16 @@ export function buatPanggung(wadah, { area, saatPilih, saatTunjuk }) {
     kamera.position.copy(mata);
     kamera.lookAt(pandang);
 
-    langit.perbarui(tenang ? 99 : dt, tenang ? 0 : 9);
-    langit.grup.position.x = pandang.x * 0.6;
+    langit.perbarui(tenang ? 99 : dt, tenang ? 0 : 16);
     malam = langit.kini.bintang;
     matahari.color.copy(langit.kini.cahaya);
     matahari.intensity = langit.kini.kuat * lerp(1, 0.85, buka) + buka * malam * 1.3;
-    tepi.color.copy(langit.kini.cakrawala);
-    ruang.color.copy(langit.kini.cakrawala);
-    ruang.groundColor.copy(langit.kini.bawah);
-    ruang.intensity = 0.35 + buka * 0.5 + malam * 0.9;
+    tepi.color.copy(langit.kini.cahaya);
+    tepi.position.set(24, 3 + langit.kini.tinggi * 26, -30);
+    // Saat atap terbuka, lampu kabin ikut menerangi.
+    ruang.color.copy(langit.kini.cakrawala).lerp(LAMPU, buka * (0.6 + malam * 0.3));
+    ruang.groundColor.copy(langit.kini.surya);
+    ruang.intensity = 0.2 + buka * 0.5 + malam * (0.55 + buka * 1.1);
 
     if (pesawat) {
       const ayun = tenang ? 0 : 1 - buka * 0.9;
@@ -164,15 +175,22 @@ export function buatPanggung(wadah, { area, saatPilih, saatTunjuk }) {
       pesawat.perbarui(tenang ? 0 : dt, t, buka, malam);
       labeli();
     }
+    // Awan bergerak pelan, jadi cukup digambar selang-seling saat kamera hampir diam.
+    awanLama += 1;
+    if (awanLama > 1 || Math.hypot(lMata.x, lMata.y, lMata.z) > 0.6) { langit.gambarAwan(kamera); awanLama = 0; }
     renderer.render(adegan, kamera);
 
     // Turunkan ketajaman kalau komputernya kewalahan.
-    if (mentah < 0.25) { jumlah += mentah; hitung += 1; }
+    const sibuk = gerak || memasang || (buka > 0 && buka < 1);
+    if (mentah < 0.25 && !sibuk) { jumlah += mentah; hitung += 1; }
     if (hitung === 45) {
       const rata = jumlah / hitung;
       hitung = jumlah = 0;
-      if (rata > 0.027 && rasio > 0.7) {
-        rasio = Math.max(0.7, rasio * 0.8);
+      if (rata > 0.0185) {
+        // Awan dulu yang diperkecil karena memang lembut, baru ketajaman pesawat.
+        if (skalaAwan > 0.34) skalaAwan = Math.max(0.34, skalaAwan * 0.75);
+        else if (rasio > (rata > 0.03 ? 0.75 : Math.min(devicePixelRatio, 1))) rasio = Math.max(0.75, rasio - 0.25);
+        else return;
         renderer.setPixelRatio(rasio);
         ukur();
       }
@@ -228,7 +246,7 @@ export function buatPanggung(wadah, { area, saatPilih, saatTunjuk }) {
       kejar(seret.fokus - dx * skala);
     } else {
       putar.tx = seret.px - dx * 0.006;
-      putar.ty = jepit(seret.py + dy * 0.005, -0.3, 0.9);
+      putar.ty = jepit(seret.py + dy * 0.005, -0.18, 0.9);
       kotori(1500);
     }
   };
@@ -279,7 +297,11 @@ export function buatPanggung(wadah, { area, saatPilih, saatTunjuk }) {
   // ---------- Perintah dari halaman ----------
   const jeda = () => new Promise((lanjut) => { requestAnimationFrame(lanjut); });
   /** Bangun pesawat baru sedikit demi sedikit, lalu tukar setelah semuanya siap di kartu grafis. */
-  async function pasang(data, giliran) {
+  async function pasang(...isi) {
+    memasang = true;
+    try { return await susun(...isi); } finally { memasang = false; }
+  }
+  async function susun(data, giliran) {
     const baru = await buatPesawat(data, tenang ? () => {} : jeda);
     if (giliran !== antre) { baru.buang(); return false; }
     baru.grup.position.x = 500;
@@ -307,29 +329,45 @@ export function buatPanggung(wadah, { area, saatPilih, saatTunjuk }) {
     gerak = { mulai: performance.now(), lama, dari, ke, kurva, selesai };
   });
 
+  /** Masuk atau keluarkan pesawat sesuai tampilan terakhir yang dipilih. */
+  function selaraskan() {
+    if (bekerja || !pesawat) return;
+    if (tenang) { geserX = sembunyi ? -200 : 0; kotori(); return; }
+    if (sembunyi && geserX > -95) terbang(geserX, -95, 750, (p) => p * p * p);
+    if (!sembunyi && geserX !== 0) terbang(geserX < -60 ? 95 : geserX, 0, 1300, (p) => 1 - (1 - p) ** 4);
+  }
+
   jalan();
   return {
     /** Ganti pesawat. Tanpa `animasi`, hanya isi kursinya yang diperbarui di tempat. */
-    async muat(data, jam, animasi = true) {
+    async muat(...isi) {
+      bekerja += 1;
+      try { await this.ganti(...isi); } finally { bekerja -= 1; selaraskan(); }
+    },
+    async ganti(data, jam, animasi = true) {
       const giliran = ++antre;
       if (!animasi || tenang) {
         if (!await pasang(data, giliran)) return;
-        geserX = 0;
+        if (!sembunyi) geserX = 0;
         adegan.environment = langit.keJam(jam, tenang);
         if (animasi) fokusX = pesawat.tata.awal + 4;
         return;
       }
-      if (pesawat) await terbang(geserX, -95, 750, (p) => p * p * p);
+      if (pesawat && !sembunyi) await terbang(geserX, -95, 750, (p) => p * p * p);
       if (giliran !== antre) return;
       adegan.environment = langit.keJam(jam, !pesawat);
       if (!await pasang(data, giliran)) return;
+      if (sembunyi) { geserX = -95; return; }
       geserX = 95;
       fokusX = pesawat.tata.awal + 4;
       putar.tx = putar.ty = 0;
       await terbang(95, 0, 1700, (p) => 1 - (1 - p) ** 4);
     },
-    kabin(aktif) {
+    tampilkan(cara) {
+      const aktif = cara === 'kabin';
       modeKabin = aktif;
+      sembunyi = cara === 'denah';
+      selaraskan();
       putar.tx = putar.ty = 0;
       if (!aktif) tunjuk(-1);
       kotori(2500);
@@ -346,7 +384,7 @@ export function buatPanggung(wadah, { area, saatPilih, saatTunjuk }) {
       kotori(1500);
     },
     ukur,
-    get info() { return { rasio, gambar: renderer.info.render.calls, segitiga: renderer.info.render.triangles }; },
+    get info() { return { rasio, skalaAwan, gambar: renderer.info.render.calls, segitiga: renderer.info.render.triangles }; },
     buang() {
       antre += 1;
       renderer.setAnimationLoop(null);
