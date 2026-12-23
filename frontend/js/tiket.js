@@ -17,15 +17,16 @@ export function lembarTiket({ penerbangan: p, maskapai, nama, kursi, kelas, harg
       </div>
       <dl>
         <div class="lebar"><dt>Penumpang</dt><dd>${nama || 'Belum dipilih'}</dd></div>
-        <div><dt>Bagasi</dt><dd>${fasilitas?.bagasi ?? '-'}</dd></div>
+        ${fasilitas && html`<div><dt>Bagasi</dt><dd>${fasilitas.bagasi}</dd></div>`}
         <div class="lebar makanan"><dt>Makanan</dt><dd>${fasilitas?.makanan ?? '-'}</dd></div>
       </dl>
     </div>
     <div class="sobekan">
       <dl>
-        <div><dt>Kursi</dt><dd class="kursi-besar">${kursi || '-'}</dd></div>
-        <div><dt>Kelas</dt><dd>${kelas || 'Pilih kursi di denah'}</dd></div>
-        <div><dt>Harga</dt><dd>${harga ? rupiah(harga) : '-'}</dd></div>
+        ${kursi ? html`<div><dt>Kursi</dt><dd class="kursi-besar">${kursi}</dd></div>
+        <div><dt>Kelas</dt><dd>${kelas}</dd></div>
+        <div><dt>Harga</dt><dd>${rupiah(harga)}</dd></div>` : html`<div class="lebar"><dt>Kursi</dt><dd>Belum dipilih</dd></div>
+        <p class="lebar">Buka “Pilih kursi” atau “Denah 2D”, lalu klik kursi yang berwarna.</p>`}
         ${pesanan && html`<div><dt>Kode pesanan</dt><dd class="kode-pesanan">${pesanan.id_pemesanan}</dd></div>
           <div class="lebar">${status(pesanan.detail_transaksi.status_transaksi)}</div>`}
       </dl>
