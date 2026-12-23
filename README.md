@@ -6,6 +6,7 @@
 
 **Aplikasi loket tiket pesawat dengan kabin 3D, dibuat dengan MongoDB, Express, dan Three.js.**
 
+[![Tes](https://github.com/RafaEnricoo/tiket-pesawat-domestik/actions/workflows/tes.yml/badge.svg)](https://github.com/RafaEnricoo/tiket-pesawat-domestik/actions/workflows/tes.yml)
 ![MongoDB](https://img.shields.io/badge/MongoDB-0b7060?logo=mongodb&logoColor=white)
 ![Node.js](https://img.shields.io/badge/Node.js-20.19%2B-10363d?logo=nodedotjs&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-5-10363d?logo=express&logoColor=white)
@@ -202,12 +203,13 @@ curl -X POST http://localhost:3000/api/pemesanan \
 npm test
 ```
 
-Ada 11 tes yang dijalankan ke MongoDB asli, di database terpisah yang dihapus setelah selesai. Tes ini mencakup perebutan kursi, zona waktu, pembatalan, penolakan data yang salah, dan kecocokan angka laporan dengan daftar pesanan.
+Ada 11 tes yang dijalankan ke MongoDB asli, di database terpisah yang dihapus setelah selesai. Tes ini mencakup perebutan kursi, zona waktu, pembatalan, penolakan data yang salah, dan kecocokan angka laporan dengan daftar pesanan. GitHub Actions menjalankannya setiap kali ada perubahan di `main`.
 
 ## Struktur repo
 
 ```text
 tiket-pesawat-domestik/
+├── .github/workflows/   tes otomatis di GitHub
 ├── backend/
 │   ├── models/       skema dan index setiap koleksi
 │   ├── routes/       API
