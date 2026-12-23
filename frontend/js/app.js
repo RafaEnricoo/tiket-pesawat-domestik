@@ -1,4 +1,4 @@
-import { html } from './util.js';
+import { html, luncur } from './util.js';
 
 const HALAMAN = ['jual', 'pesanan', 'penerbangan', 'penumpang', 'maskapai', 'laporan'];
 let awal = true;
@@ -33,5 +33,15 @@ async function buka() {
   }
 }
 
+// Tiga zona waktu Indonesia, karena jadwal selalu ditulis dalam jam setempat.
+const jamZona = document.querySelector('.jam-zona');
+function perbaruiJam() {
+  const kini = Date.now();
+  jamZona.innerHTML = html`${[['WIB', 7], ['WITA', 8], ['WIT', 9]].map(([zona, selisih]) => html`<div><dt>${zona}</dt><dd>${new Date(kini + selisih * 3600000).toISOString().slice(11, 16)}</dd></div>`)}`;
+  setTimeout(perbaruiJam, 60000 - (kini % 60000));
+}
+perbaruiJam();
+
+luncur(document.querySelector('.kop nav'), '[aria-current]');
 window.addEventListener('hashchange', buka);
 buka();

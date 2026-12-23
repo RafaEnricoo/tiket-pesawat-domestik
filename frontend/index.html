@@ -3,23 +3,25 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
   <title>Loket Tiket Domestik</title>
   <link rel="icon" href="ikon.svg" type="image/svg+xml">
-  <link rel="preload" href="fonts/b612-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <a class="lewati" href="#isi">Lewati ke isi</a>
-  <header class="papan">
-    <a class="merek" href="#jual"><img src="ikon.svg" alt="" width="40" height="40">Loket Tiket Domestik</a>
+  <header class="kop">
+    <a class="merek" href="#jual"><img src="ikon.svg" alt="" width="56" height="42"><span>Loket Tiket<small>Penerbangan domestik</small></span></a>
     <nav aria-label="Menu utama">
-      <a href="#jual">Jual tiket</a>
-      <a href="#pesanan">Pesanan</a>
-      <a href="#penerbangan">Penerbangan</a>
-      <a href="#penumpang">Penumpang</a>
-      <a href="#maskapai">Maskapai</a>
-      <a href="#laporan">Laporan</a>
+      <a href="#jual"><svg class="i-jual" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8.500V6h18v2.500a3.500 3.500 0 0 0 0 7V18H3v-2.500a3.500 3.500 0 0 0 0-7ZM14.500 6v2.500m0 2.500v2m0 2.500V18"/></svg>Jual tiket</a>
+      <a href="#pesanan"><svg class="i-pesanan" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2Z"/><path class="g" pathLength="1" d="M9 8h6"/><path class="g" pathLength="1" d="M9 12h6"/></svg>Pesanan</a>
+      <a href="#penerbangan"><svg class="i-penerbangan" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 20h18"/><path class="g" d="M4 12.500l3 .5 3.500-1L6 5l2.500-.500L15 10l4-1.200c1.600-.5 2.800.2 3 1.200s-.8 1.900-2.300 2.300L7.500 16 5.500 15.500Z"/></svg>Penerbangan</a>
+      <a href="#penumpang"><svg class="i-penumpang" aria-hidden="true" viewBox="0 0 24 24"><path class="g" d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"/><path d="M4.500 20.500c.6-4 3.500-6 7.500-6s6.900 2 7.500 6"/></svg>Penumpang</a>
+      <a href="#maskapai"><svg class="i-maskapai" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 20.500 10 5.300C10.500 4.200 11.400 3.500 12.700 3.500H16c1.300 0 2.100.7 2.300 1.900L21 20.500ZM10 20.500c4.700-1.200 7.800-4 9.300-8.500"/></svg>Maskapai</a>
+      <a href="#laporan"><svg class="i-laporan" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20.500h16"/><path class="g" d="M6.500 17v-5"/><path class="g" d="M12 17V5"/><path class="g" d="M17.500 17V9"/></svg>Laporan</a>
     </nav>
+    <dl class="jam-zona" aria-label="Jam sekarang"></dl>
   </header>
   <main id="isi" tabindex="-1"></main>
   <dialog id="dialog" aria-labelledby="judul-dialog"></dialog>

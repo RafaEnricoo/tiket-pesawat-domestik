@@ -46,16 +46,44 @@ export const opsi = (daftar, terpilih) =>
     return html`<option value="${nilai}" ${nilai === terpilih ? 'selected' : ''}>${label}</option>`;
   });
 
+const BULAN = Array.from({ length: 12 }, (_, i) => new Date(Date.UTC(2020, i, 1)).toLocaleDateString('id-ID', { month: 'long', timeZone: 'UTC' }));
+/** Tanggal, bulan, dan tahun sebagai tiga dropdown, supaya urutannya tidak bergantung bahasa browser. */
+export function pilihTanggal(label, nama, iso, tahun) {
+  const [t, b, h] = iso ? iso.slice(0, 10).split('-').map(Number) : [];
+  const pilih = (bagian, teks, daftar, kini) => html`<select name="${nama}_${bagian}" aria-label="${label}, ${teks.toLowerCase()}" required><option value="" hidden>${teks}</option>${opsi(daftar, kini && String(kini))}</select>`;
+  return html`<fieldset class="tanggal lebar"><legend>${label}</legend>
+    ${pilih('hari', 'Tanggal', Array.from({ length: 31 }, (_, i) => String(i + 1)), h)}
+    ${pilih('bulan', 'Bulan', BULAN.map((n, i) => [String(i + 1), n]), b)}
+    ${pilih('tahun', 'Tahun', [...new Set([...tahun, ...(t ? [t] : [])])].map(String), t)}</fieldset>`;
+}
+/** Gabungkan tiga dropdown tadi menjadi 'YYYY-MM-DD' dan buang bagian-bagiannya. */
+export function ambilTanggal(n, nama) {
+  const [h, b, t] = ['hari', 'bulan', 'tahun'].map((x) => { const v = Number(n[`${nama}_${x}`]); delete n[`${nama}_${x}`]; return v; });
+  const d = new Date(Date.UTC(t, b - 1, h));
+  if (d.getUTCMonth() !== b - 1) throw new Error(`${BULAN[b - 1]} ${t} tidak punya tanggal ${h}`);
+  return d.toISOString().slice(0, 10);
+}
+
 const lencana = { Lunas: 'lunas', Menunggu: 'menunggu', Dibatalkan: 'batal' };
 export const status = (s) => html`<span class="status ${lencana[s]}">${s}</span>`;
 
+const GAMBAR = {
+  tiket: 'M3 8.500V6h18v2.500a3.500 3.500 0 0 0 0 7V18H3v-2.500a3.500 3.500 0 0 0 0-7Z',
+  silang: 'M6.500 6.500l11 11m0-11-11 11', centang: 'M5 12.500l4.500 4.500L19 7.500', tambah: 'M12 5v14M5 12h14',
+  ubah: 'M4.500 19.500l1-4.500L16 4.500l3.500 3.500L9 18.500Z', hapus: 'M4.500 7h15M9.500 7V4.500h5V7M6.500 7l1 12.500h9l1-12.500',
+  kiri: 'M14.500 6l-6 6 6 6', kanan: 'M9.500 6l6 6-6 6',
+};
+export const ikon = (nama) => html`<svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="${GAMBAR[nama]}"/></svg>`;
+
+/** Nomor halaman: selalu ada yang pertama, terakhir, dan sekitar halaman sekarang. */
 export function halaman({ halaman: h, jumlah_halaman: n, total }, satuan) {
-  return html`<div class="halaman">
+  const nomor = [...new Set([1, h - 1, h, h + 1, n])].filter((x) => x >= 1 && x <= n);
+  return html`<nav class="halaman" aria-label="Halaman">
     <span>${total.toLocaleString('id-ID')} ${satuan}</span>
-    <button type="button" class="tombol" data-halaman="${h - 1}" ${h <= 1 ? 'disabled' : ''}>Sebelumnya</button>
-    <span>Halaman ${h} dari ${n}</span>
-    <button type="button" class="tombol" data-halaman="${h + 1}" ${h >= n ? 'disabled' : ''}>Berikutnya</button>
-  </div>`;
+    <button type="button" data-halaman="${h - 1}" aria-label="Halaman sebelumnya" ${h <= 1 ? 'disabled' : ''}>${ikon('kiri')}</button>
+    ${nomor.map((x, i) => html`${i && x - nomor[i - 1] > 1 ? html`<i>…</i>` : ''}<button type="button" data-halaman="${x}" aria-label="Halaman ${x}" ${x === h ? 'aria-current="page"' : ''}>${x}</button>`)}
+    <button type="button" data-halaman="${h + 1}" aria-label="Halaman berikutnya" ${h >= n ? 'disabled' : ''}>${ikon('kanan')}</button>
+  </nav>`;
 }
 
 let pewaktu;
@@ -135,4 +163,27 @@ export function terbaru() {
     const hasil = await janji;
     return milikku === nomor ? hasil : undefined;
   };
+}
+
+/** Penanda pilihan yang meluncur dari tombol lama ke tombol baru di dalam satu grup. */
+export function luncur(wadah, terpilih) {
+  const penanda = document.createElement('i');
+  penanda.className = 'luncur';
+  penanda.setAttribute('aria-hidden', 'true');
+  wadah.append(penanda);
+  const ukur = () => {
+    const el = wadah.querySelector(terpilih);
+    penanda.hidden = !el;
+    if (!el) return;
+    const kotak = el.closest('label') ?? el;
+    penanda.style.width = `${kotak.offsetWidth}px`;
+    penanda.style.transform = `translateX(${kotak.offsetLeft}px)`;
+  };
+  new ResizeObserver(ukur).observe(wadah);
+  new MutationObserver(ukur).observe(wadah, { subtree: true, attributeFilter: ['aria-current', 'aria-pressed'] });
+  wadah.addEventListener('change', ukur);
+  document.fonts.ready.then(ukur);
+  ukur();
+  // Pasang gerakannya setelah posisi awal, supaya tidak meluncur dari pojok saat halaman dibuka.
+  requestAnimationFrame(() => requestAnimationFrame(() => penanda.classList.add('hidup')));
 }
