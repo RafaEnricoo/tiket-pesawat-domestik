@@ -7,7 +7,7 @@ const POTONG = Math.acos(0.05); // sudut batas atap dan dinding
 const HIDUNG = 4.6;
 const EKOR = 9;
 // Penampang sayap dari pangkal ke ujung: x, y, z, panjang, tebal, tegak.
-const BENTANG = [[-1.4, -1.25, 1, 7.9, 0.12], [0.6, -1.08, 3.4, 5.9, 0.105], [1.7, -0.9, 5.8, 4.65, 0.095], [3.6, -0.55, 9.6, 3.4, 0.088], [5.6, -0.12, 13.4, 2.3, 0.082], [6.85, 0.16, 15.6, 1.7, 0.078], [7.35, 0.48, 16.25, 1.42, 0.07, 0.6], [7.95, 1.1, 16.6, 1.08, 0.065, 0.9], [8.75, 2.2, 16.85, 0.6, 0.06, 1]];
+const BENTANG = [[-1.4, -1.25, 1, 7.9, 0.114], [0.6, -1.08, 3.4, 5.9, 0.105], [1.7, -0.9, 5.8, 4.65, 0.095], [3.6, -0.55, 9.6, 3.4, 0.088], [5.6, -0.12, 13.4, 2.3, 0.082], [6.85, 0.16, 15.6, 1.7, 0.078], [7.35, 0.48, 16.25, 1.42, 0.07, 0.6], [7.95, 1.1, 16.6, 1.08, 0.065, 0.9], [8.75, 2.2, 16.85, 0.6, 0.06, 1]];
 
 const WARNA_KELAS = { 'First Class': '#8b4794', Bisnis: '#1f66c4', Premium: '#0d8f83', Ekonomi: '#d79a12' };
 const TERISI = '#7d8a90';
@@ -403,9 +403,9 @@ function geometriOrang() {
       batang(0.046, [0.125, 0.93, 0], [0.125, 1.02, 0]),
       ...dua((s) => [new T.SphereGeometry(0.036, 8, 6).scale(1.3, 0.7, 1).translate(-0.18, 0.59, s * 0.14)]),
     ]),
-    pendek: kepala(new T.SphereGeometry(0.108, 18, 10, 0, Math.PI * 2, 0, Math.PI * 0.52).scale(1, 1.2, 0.92).rotateZ(-0.5).translate(0.008, 0.006, 0)),
+    pendek: kepala(new T.SphereGeometry(0.117, 18, 10, 0, Math.PI * 2, 0, Math.PI * 0.52).scale(1, 1.2, 0.92).rotateZ(-0.5).translate(0.008, 0.006, 0)),
     panjang: T.mergeGeometries([
-      kepala(new T.SphereGeometry(0.112, 18, 10, 0, Math.PI * 2, 0, Math.PI * 0.55).scale(1, 1.2, 0.98).rotateZ(-0.55).translate(0.01, 0.006, 0)),
+      kepala(new T.SphereGeometry(0.119, 18, 10, 0, Math.PI * 2, 0, Math.PI * 0.55).scale(1, 1.2, 0.98).rotateZ(-0.55).translate(0.01, 0.006, 0)),
       new T.CapsuleGeometry(0.075, 0.16, 4, 12).scale(0.7, 1, 1.25).translate(0.19, 0.99, 0),
     ]),
     kerudung: T.mergeGeometries([
@@ -521,8 +521,8 @@ export async function buatPesawat({ kursi, nomor, maskapai, idMaskapai }, jeda) 
 
   // Sayap, ekor, dan mesin.
   const sx = -2.6;
-  // Perut tempat sayap menyatu dengan badan.
-  tambah(new T.SphereGeometry(1, 40, 24).scale(6.2, 1.05, 1.98).translate(sx + 2.9, -1.32, 0), polos);
+  // Perut tempat sayap menyatu dengan badan. Puncaknya harus di bawah LANTAI.
+  tambah(new T.SphereGeometry(1, 40, 24).scale(6.2, 0.84, 1.98).translate(sx + 2.9, -1.53, 0), polos);
   for (const x of [awal + 4, awal + panjang * 0.62]) tambah(sayap([[x, 1.94, 0, 0.5, 0.06, 1], [x + 0.22, 2.35, 0, 0.24, 0.06, 1]]), polos, true, atap); // antena
   const kipas = [];
   for (const s of [1, -1]) {
