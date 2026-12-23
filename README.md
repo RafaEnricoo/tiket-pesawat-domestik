@@ -1,14 +1,16 @@
 <div align="center">
 
+<img src="frontend/ikon.svg" width="96" alt="">
+
 # Loket Tiket Domestik
 
 **Aplikasi loket tiket pesawat dengan kabin 3D, dibuat dengan MongoDB, Express, dan Three.js.**
 
 ![MongoDB](https://img.shields.io/badge/MongoDB-0b7060?logo=mongodb&logoColor=white)
-![Node.js](https://img.shields.io/badge/Node.js-20.19%2B-17212b?logo=nodedotjs&logoColor=white)
-![Express](https://img.shields.io/badge/Express-5-17212b?logo=express&logoColor=white)
-![Three.js](https://img.shields.io/badge/Three.js-3D-17212b?logo=threedotjs&logoColor=white)
-![JavaScript](https://img.shields.io/badge/JavaScript-tanpa%20framework-ffca0a?logo=javascript&logoColor=black)
+![Node.js](https://img.shields.io/badge/Node.js-20.19%2B-10363d?logo=nodedotjs&logoColor=white)
+![Express](https://img.shields.io/badge/Express-5-10363d?logo=express&logoColor=white)
+![Three.js](https://img.shields.io/badge/Three.js-3D-10363d?logo=threedotjs&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-tanpa%20framework-d93d04?logo=javascript&logoColor=white)
 
 ![Pesawat 3D di halaman jual tiket](docs/images/jual.png)
 
@@ -32,8 +34,9 @@
 ## Fitur
 
 - **Pilih kursi di kabin 3D.** Atap pesawat terbuka, kursi kosong berwarna sesuai kelasnya, dan kursi yang terjual sudah diduduki penumpang. Setelah kursi dan penumpang dipilih, tiket terbit dan bisa dicetak.
-- **Langit mengikuti jadwal.** Penerbangan pukul 05.20 berlatar fajar, pukul 17.00 senja, dan pukul 20.05 malam berbintang.
-- **Peta rute 3D.** Jalur penerbangan digambar di atas peta Indonesia. Makin tebal jalurnya, makin banyak tiket yang terjual.
+- **Denah 2D.** Seluruh kabin dalam satu layar, untuk memilih kursi dengan cepat.
+- **Langit mengikuti jadwal.** Penerbangan pukul 05.20 berlatar fajar, pukul 17.00 senja, dan pukul 20.05 malam diterangi bulan. Awannya volumetrik dan bergerak ke belakang pesawat.
+- **Peta rute 3D.** Jalur penerbangan digambar di atas peta Indonesia. Makin tebal jalurnya, makin banyak tiket yang terjual. Pesawat di setiap jalur memakai warna maskapainya.
 - **Empat kelas kabin.** First Class, Bisnis, Premium, dan Ekonomi, masing-masing dengan harga dan fasilitas sendiri.
 - **Pesanan.** Cari berdasarkan kode, nama, atau nomor penerbangan. Tandai lunas atau batalkan, dan kursi yang dibatalkan langsung bisa dijual lagi.
 - **Data penerbangan, penumpang, dan maskapai.** Bisa ditambah, diubah, dan dihapus, selama data itu belum dipakai pesanan.
@@ -49,9 +52,13 @@
 |---|---|
 | ![Penerbangan sore](docs/images/senja.png) | ![Penerbangan malam](docs/images/malam.png) |
 
-| Tiket | Pesanan |
+| Denah 2D | Tiket |
 |---|---|
-| ![Tiket yang sudah terbit](docs/images/tiket.png) | ![Daftar pesanan](docs/images/pesanan.png) |
+| ![Denah kursi 2D](docs/images/denah.png) | ![Tiket yang sudah terbit](docs/images/tiket.png) |
+
+| Grafik laporan | Jadwal penerbangan |
+|---|---|
+| ![Grafik pendapatan](docs/images/grafik.png) | ![Jadwal penerbangan](docs/images/penerbangan.png) |
 
 ## Cara menjalankan
 
@@ -154,9 +161,10 @@ Penerbangan Jakarta ke Denpasar berangkat pukul 10.00 WIB, terbang 2 jam, dan ti
 
 ### Adegan 3D tetap ringan
 
-- Semua kursi digambar dalam satu perintah lewat `InstancedMesh`. Begitu juga penumpang dan awannya.
+- Semua kursi digambar dalam satu perintah lewat `InstancedMesh`. Begitu juga penumpangnya.
+- Awan digambar pada kanvas yang lebih kecil dan hanya setiap dua gambar sekali saat kamera hampir diam.
 - Pesawat berikutnya dibangun bertahap saat berada di luar layar, supaya kedatangannya tidak tersendat.
-- Ketajaman gambar turun otomatis kalau komputernya kewalahan.
+- Gambar tajam sampai layar 4K. Kalau komputernya kewalahan, awan diperkecil lebih dulu, baru ketajaman pesawat.
 - Denah 2D selalu tersedia, dan dipakai otomatis kalau browser tidak mendukung WebGL. Animasi dimatikan kalau pengaturan sistem meminta gerakan dikurangi.
 
 Pesawat, kursi, dan penumpangnya dibuat dari kode, tanpa file model 3D.
@@ -214,6 +222,7 @@ tiket-pesawat-domestik/
 │   │   ├── pesawat3d.js   bentuk pesawat, kabin, dan penumpang
 │   │   ├── langit.js      langit dan awan menurut jam
 │   │   ├── peta3d.js      peta rute
+│   │   ├── liveri.js      warna dan sirip ekor setiap maskapai
 │   │   └── ...            satu file untuk setiap halaman
 │   ├── vendor/       Three.js
 │   ├── index.html
@@ -238,4 +247,4 @@ Tugas besar individu mata kuliah Basis Data II, yang kemudian dikembangkan lagi.
 | **GitHub** | [@RafaEnricoo](https://github.com/RafaEnricoo) |
 | **LinkedIn** | [muhammad-rafa-enrico](https://www.linkedin.com/in/muhammad-rafa-enrico) |
 
-Font [B612](https://b612-font.com) memakai lisensi SIL Open Font License. [Three.js](https://threejs.org) memakai lisensi MIT. Peta dibuat dari data [Natural Earth](https://www.naturalearthdata.com) (domain publik).
+Font [Archivo](https://github.com/Omnibus-Type/Archivo) memakai lisensi SIL Open Font License. [Three.js](https://threejs.org) memakai lisensi MIT. Peta dibuat dari data [Natural Earth](https://www.naturalearthdata.com) (domain publik).
