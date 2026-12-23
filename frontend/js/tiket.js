@@ -7,7 +7,7 @@ const ujung = (label, w) => html`<div class="ujung">
 
 /** Lembar tiket. Dipakai sebagai pratinjau saat menjual dan sebagai tiket jadi. */
 export function lembarTiket({ penerbangan: p, maskapai, nama, kursi, kelas, harga, fasilitas, pesanan }) {
-  return html`<article class="tiket ${kelas ? kelasCss(kelas) : ''}">
+  return html`<div class="wadah-tiket"><article class="tiket ${kelas ? kelasCss(kelas) : ''}">
     <div class="badan">
       <header><strong>${maskapai}</strong><span>${p.id_penerbangan}</span><span>${tanggal(p.berangkat.tanggal)}</span></header>
       <div class="rute">
@@ -18,7 +18,7 @@ export function lembarTiket({ penerbangan: p, maskapai, nama, kursi, kelas, harg
       <dl>
         <div class="lebar"><dt>Penumpang</dt><dd>${nama || 'Belum dipilih'}</dd></div>
         <div><dt>Bagasi</dt><dd>${fasilitas?.bagasi ?? '-'}</dd></div>
-        <div class="lebar"><dt>Makanan</dt><dd>${fasilitas?.makanan ?? '-'}</dd></div>
+        <div class="lebar makanan"><dt>Makanan</dt><dd>${fasilitas?.makanan ?? '-'}</dd></div>
       </dl>
     </div>
     <div class="sobekan">
@@ -30,7 +30,7 @@ export function lembarTiket({ penerbangan: p, maskapai, nama, kursi, kelas, harg
           <div class="lebar">${status(pesanan.detail_transaksi.status_transaksi)}</div>`}
       </dl>
     </div>
-  </article>`;
+  </article></div>`;
 }
 
 export const tiketDariPesanan = (p) => lembarTiket({

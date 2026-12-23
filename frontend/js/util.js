@@ -99,6 +99,7 @@ export function bukaForm({ judul, isi, tombol, bahaya = false, batal = 'Batal', 
     }
   };
   dialog.className = '';
+  dialog.onpointermove = null;
   dialog.showModal();
 }
 /** Tampilkan isi bebas di dialog, misalnya tiket. */
@@ -112,6 +113,14 @@ export function bukaLembar(judul, isi) {
   dialog.querySelector('[data-cetak]').onclick = () => window.print();
   dialog.className = 'lembar';
   dialog.showModal();
+  // Tiket sedikit miring mengikuti penunjuk.
+  const wadah = dialog.querySelector('.wadah-tiket');
+  dialog.onpointermove = (e) => {
+    if (e.pointerType !== 'mouse') return;
+    const r = wadah.getBoundingClientRect();
+    wadah.style.setProperty('--mx', Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1)));
+    wadah.style.setProperty('--my', Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1)));
+  };
 }
 
 export function tunda(fungsi, ms = 250) {
