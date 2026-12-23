@@ -2,18 +2,19 @@
 
 # Loket Tiket Domestik
 
-**Aplikasi loket penjualan tiket pesawat domestik dengan MongoDB, Express, dan JavaScript.**
+**Aplikasi loket tiket pesawat dengan kabin 3D, dibuat dengan MongoDB, Express, dan Three.js.**
 
 ![MongoDB](https://img.shields.io/badge/MongoDB-0b7060?logo=mongodb&logoColor=white)
 ![Node.js](https://img.shields.io/badge/Node.js-20.19%2B-17212b?logo=nodedotjs&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-5-17212b?logo=express&logoColor=white)
+![Three.js](https://img.shields.io/badge/Three.js-3D-17212b?logo=threedotjs&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-tanpa%20framework-ffca0a?logo=javascript&logoColor=black)
 
-![Halaman jual tiket dengan denah kursi pesawat](docs/images/jual.png)
+![Pesawat 3D di halaman jual tiket](docs/images/jual.png)
 
 </div>
 
-> **English summary.** A ticket counter app for domestic flights. Staff pick a flight, choose a seat on the aircraft map, and issue a printable ticket. It is built with MongoDB, Express, and plain JavaScript. A unique partial index prevents double-booked seats, departure and arrival times follow each city's time zone, and reports use MongoDB aggregation. It started as an individual project for the *Basis Data II* (Databases II) course at Politeknik Negeri Semarang.
+> **English summary.** A ticket counter app for domestic flights. Staff pick a flight, choose a seat inside an animated 3D cabin, and issue a printable ticket. It is built with MongoDB, Express, Three.js, and plain JavaScript. A unique partial index prevents double-booked seats, departure and arrival times follow each city's time zone, and reports use MongoDB aggregation. It started as an individual project for the *Basis Data II* (Databases II) course at Politeknik Negeri Semarang.
 
 ## Daftar isi
 
@@ -30,7 +31,9 @@
 
 ## Fitur
 
-- **Jual tiket dari denah kursi.** Pilih penerbangan, klik kursi, pilih penumpang, lalu tiket terbit dan bisa dicetak. Kursi juga bisa dipilih dengan tombol panah.
+- **Pilih kursi di kabin 3D.** Atap pesawat terbuka, kursi kosong berwarna sesuai kelasnya, dan kursi yang terjual sudah diduduki penumpang. Setelah kursi dan penumpang dipilih, tiket terbit dan bisa dicetak.
+- **Langit mengikuti jadwal.** Penerbangan pukul 05.20 berlatar fajar, pukul 17.00 senja, dan pukul 20.05 malam berbintang.
+- **Peta rute 3D.** Jalur penerbangan digambar di atas peta Indonesia. Makin tebal jalurnya, makin banyak tiket yang terjual.
 - **Empat kelas kabin.** First Class, Bisnis, Premium, dan Ekonomi, masing-masing dengan harga dan fasilitas sendiri.
 - **Pesanan.** Cari berdasarkan kode, nama, atau nomor penerbangan. Tandai lunas atau batalkan, dan kursi yang dibatalkan langsung bisa dijual lagi.
 - **Data penerbangan, penumpang, dan maskapai.** Bisa ditambah, diubah, dan dihapus, selama data itu belum dipakai pesanan.
@@ -38,13 +41,17 @@
 
 ## Tampilan
 
+| Kabin 3D | Peta rute |
+|---|---|
+| ![Memilih kursi di kabin 3D](docs/images/kabin.png) | ![Peta rute penerbangan](docs/images/laporan.png) |
+
+| Senja | Malam |
+|---|---|
+| ![Penerbangan sore](docs/images/senja.png) | ![Penerbangan malam](docs/images/malam.png) |
+
 | Tiket | Pesanan |
 |---|---|
 | ![Tiket yang sudah terbit](docs/images/tiket.png) | ![Daftar pesanan](docs/images/pesanan.png) |
-
-| Penerbangan | Laporan |
-|---|---|
-| ![Daftar penerbangan](docs/images/penerbangan.png) | ![Laporan pendapatan](docs/images/laporan.png) |
 
 ## Cara menjalankan
 
@@ -145,6 +152,15 @@ Index ini hanya berlaku untuk tiket aktif, sehingga kursi dari pesanan yang diba
 
 Penerbangan Jakarta ke Denpasar berangkat pukul 10.00 WIB, terbang 2 jam, dan tiba pukul 13.00 WITA. Waktu disimpan dalam UTC, lalu diubah ke jam setempat di setiap kota. Jam tiba dihitung dari durasi, jadi tidak perlu diisi manual.
 
+### Adegan 3D tetap ringan
+
+- Semua kursi digambar dalam satu perintah lewat `InstancedMesh`. Begitu juga penumpang dan awannya.
+- Pesawat berikutnya dibangun bertahap saat berada di luar layar, supaya kedatangannya tidak tersendat.
+- Ketajaman gambar turun otomatis kalau komputernya kewalahan.
+- Denah 2D selalu tersedia, dan dipakai otomatis kalau browser tidak mendukung WebGL. Animasi dimatikan kalau pengaturan sistem meminta gerakan dikurangi.
+
+Pesawat, kursi, dan penumpangnya dibuat dari kode, tanpa file model 3D.
+
 ### Harga tidak bisa diubah dari browser
 
 Browser hanya mengirim nomor kursi. Kelas dan harganya ditentukan oleh server.
@@ -193,7 +209,13 @@ tiket-pesawat-domestik/
 │   ├── seed.js       data contoh
 │   └── server.js
 ├── frontend/
-│   ├── js/           satu file untuk setiap halaman
+│   ├── js/
+│   │   ├── panggung.js    kamera, cahaya, dan pemilihan kursi 3D
+│   │   ├── pesawat3d.js   bentuk pesawat, kabin, dan penumpang
+│   │   ├── langit.js      langit dan awan menurut jam
+│   │   ├── peta3d.js      peta rute
+│   │   └── ...            satu file untuk setiap halaman
+│   ├── vendor/       Three.js
 │   ├── index.html
 │   └── style.css
 └── docs/images/
@@ -216,4 +238,4 @@ Tugas besar individu mata kuliah Basis Data II, yang kemudian dikembangkan lagi.
 | **GitHub** | [@RafaEnricoo](https://github.com/RafaEnricoo) |
 | **LinkedIn** | [muhammad-rafa-enrico](https://www.linkedin.com/in/muhammad-rafa-enrico) |
 
-Font [B612](https://b612-font.com) memakai lisensi SIL Open Font License.
+Font [B612](https://b612-font.com) memakai lisensi SIL Open Font License. [Three.js](https://threejs.org) memakai lisensi MIT. Peta dibuat dari data [Natural Earth](https://www.naturalearthdata.com) (domain publik).
